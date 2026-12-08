@@ -52,3 +52,6 @@ backups/
 # Temporary files
 *.tmp
 *.bak
+
+# Editor backup files
+*.save
