@@ -57,6 +57,7 @@ mcp = FastMCP(
     host=MCP_HOST,
     port=MCP_PORT,
     stateless_http=True,
+    json_response=True,
 
     token_verifier=KeycloakTokenVerifier(),
 
