@@ -720,3 +720,47 @@ class AuditLog(Base):
             name="valid_audit_outcome"
         ),
     )
+
+class ExternalIdentity(Base):
+    __tablename__ = "external_identities"
+
+    identity_id = Column(Integer, primary_key=True)
+
+    employee_id = Column(
+        String(20),
+        ForeignKey("employees.employee_id"),
+        nullable=False,
+        index=True
+    )
+
+    issuer = Column(String(512), nullable=False)
+
+    subject = Column(String(255), nullable=False)
+
+    is_active = Column(Boolean, default=True, nullable=False)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    employee = relationship(
+        "Employee",
+        backref="external_identities"
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "issuer",
+            "subject",
+            name="uq_external_identity_issuer_subject"
+        ),
+    )

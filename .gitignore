@@ -55,3 +55,7 @@ backups/
 
 # Editor backup files
 *.save
+
+# Database backups
+backups/
+*.dump

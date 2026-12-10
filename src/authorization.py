@@ -18,7 +18,7 @@ class AuthorizationError(PermissionError):
 
 @dataclass(frozen=True)
 class AuthenticatedUser:
-    """Authenticated employee identity."""
+    """Authenticated employee identity for local and remote access."""
 
     employee_id: str
     name: str
@@ -26,8 +26,18 @@ class AuthenticatedUser:
     role: str
     department: str
     manager_id: Optional[str]
-    credential_id: int
-    session_id: str
+
+    # Local STDIO authentication
+    credential_id: Optional[int] = None
+    session_id: Optional[str] = None
+
+    # Authentication source
+    auth_source: str = "local"
+
+    # Remote OAuth authentication
+    external_identity_id: Optional[int] = None
+    issuer: Optional[str] = None
+    subject: Optional[str] = None
 
 
 class AuthorizationService:

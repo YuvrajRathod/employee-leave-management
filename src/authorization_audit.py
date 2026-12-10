@@ -144,7 +144,8 @@ class AuthorizationAudit:
         user: Optional[AuthenticatedUser] = None,
         employee_id: Optional[str] = None,
         manager_id: Optional[str] = None,
-        request_id: Optional[str] = None
+        request_id: Optional[str] = None,
+        auth_source: str = "local"
     ) -> bool:
 
         if action not in AuthorizationAudit.VALID_ACTIONS:
@@ -164,6 +165,7 @@ class AuthorizationAudit:
         safe_reason_codes = {
             "ACCESS_DENIED",
             "INVALID_SESSION",
+            "INVALID_REMOTE_TOKEN",
             "ACTOR_IDENTITY_MISMATCH",
             "ACCESS_GRANTED"
         }
@@ -181,9 +183,25 @@ class AuthorizationAudit:
 
         credential_id = None
 
+        source = user.auth_source if user is not None else auth_source
+
+        details["auth_source"] = (
+            source if source in {"local", "keycloak"}
+            else "unknown"
+        )
+
         if user is not None:
 
             credential_id = user.credential_id
+
+            if user.auth_source == "keycloak":
+                if (
+                    isinstance(user.external_identity_id, int)
+                    and user.external_identity_id > 0
+                ):
+                    details["external_identity_id"] = (
+                        user.external_identity_id
+                    )
 
             details["actor_employee_id"] = (
                 AuthorizationAudit._safe_employee_id(
@@ -252,14 +270,20 @@ class AuthorizationAudit:
 
     @staticmethod
     def log_authentication_denied(
-        tool_name: str
+        tool_name: str,
+        auth_source: str = "local"
     ) -> bool:
 
         return AuthorizationAudit._write_audit_log(
             action="AUTHENTICATION_DENIED",
             outcome="DENIED",
             tool_name=tool_name,
-            reason_code="INVALID_SESSION"
+            reason_code=(
+                "INVALID_REMOTE_TOKEN"
+                if auth_source == "keycloak"
+                else "INVALID_SESSION"
+            ),
+            auth_source=auth_source
         )
 
     # ========================================================
